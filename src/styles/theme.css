@@ -1,0 +1,65 @@
+:root {
+  /* Palet Brand Utama (Wahana Mitra Indonesia: Navy & Industrial Amber) */
+  --color-primary: #0f2544;
+  --color-primary-hover: #09182e;
+  --color-secondary: #334155;
+  --color-accent: #f59e0b;
+  --color-accent-hover: #d97706;
+
+  /* Permukaan & Latar */
+  --color-bg-base: #f8fafc;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f1f5f9;
+
+  /* Teks & Kontras */
+  --color-text-primary: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-inverse: #ffffff;
+
+  /* Border & Elemen Pendukung */
+  --color-border: #e2e8f0;
+  --color-badge-bg: #fef3c7;
+  --color-badge-text: #92400e;
+
+  /* Tipografi Terpusat */
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+/* Animasi Logo WhatsApp Bergetar Seperti Telepon Berdering */
+@keyframes wa-ring {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  5%, 15%, 25%, 35% {
+    transform: rotate(-14deg) scale(1.06);
+  }
+  10%, 20%, 30%, 40% {
+    transform: rotate(14deg) scale(1.06);
+  }
+  45% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.animate-wa-ring {
+  animation: wa-ring 2.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-wa-ring {
+    animation: none;
+  }
+}

@@ -1,0 +1,178 @@
+// use prisma-8
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  passwordHash String
+  articles     NewsArticle[]
+  createdAt    DateTime      @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model HeroSlide {
+  id           String        @id @default(uuid())
+  eyebrow      String?
+  title        String
+  subtitle     String?       @db.Text
+  ctaLabel     String?
+  ctaUrl       String?
+  imageUrl     String
+  displayOrder Int           @default(1)
+  status       PublishStatus @default(PUBLISHED)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([status, displayOrder])
+}
+
+model CompanyProfile {
+  id                Int      @id @default(autoincrement())
+  companyName       String
+  tagline           String?
+  foundedYear       Int?
+  history           String
+  vision            String
+  mission           Json
+  coreValues        Json
+  address           String
+  phone             String
+  whatsapp          String?
+  secondaryWhatsapp String?
+  email             String
+  tokopediaUrl      String?
+  operatingHours    String
+  mapsEmbedUrl      String?
+  updatedAt         temporal.UpdatedAt
+}
+
+model ProductCategory {
+  id           Int       @id @default(autoincrement())
+  name         String
+  slug         String    @unique
+  description  String?
+  imageUrl     String?
+  displayOrder Int       @default(0)
+  products     Product[]
+  createdAt    DateTime  @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model Product {
+  id               Int                    @id @default(autoincrement())
+  categoryId       Int
+  category         ProductCategory        @relation(fields: [categoryId], references: [id])
+  sku              String                 @unique
+  brand            String?
+  name             String
+  slug             String                 @unique
+  listingType      String                 @default("SALE_AND_RENTAL")
+  shortDescription String
+  fullDescription  String
+  thumbnailUrl     String?
+  galleryUrls      Json?
+  datasheetPdfUrl  String?
+  isFeatured       Boolean                @default(false)
+  status           String                 @default("DRAFT")
+  specifications   ProductSpecification[]
+  inquiries        Inquiry[]
+  createdAt        DateTime               @default(now()) @onCreate(now())
+  updatedAt        temporal.UpdatedAt
+}
+
+model ProductSpecification {
+  id           Int     @id @default(autoincrement())
+  productId    Int
+  product      Product @relation(fields: [productId], references: [id])
+  specGroup    String?
+  specKey      String
+  specValue    String
+  specUnit     String?
+  tooltipNote  String?
+  displayOrder Int     @default(0)
+}
+
+model Service {
+  id              Int      @id @default(autoincrement())
+  title           String
+  slug            String   @unique
+  shortSummary    String
+  fullDescription String
+  benefits        Json?
+  workflowSteps   Json?
+  coverImageUrl   String?
+  ctaLabel        String   @default("Konsultasi Sekarang")
+  displayOrder    Int      @default(0)
+  status          String   @default("DRAFT")
+  createdAt       DateTime @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}
+
+model ProjectCategory {
+  id       Int       @id @default(autoincrement())
+  name     String
+  slug     String    @unique
+  projects Project[]
+}
+
+model Project {
+  id            Int             @id @default(autoincrement())
+  categoryId    Int
+  category      ProjectCategory @relation(fields: [categoryId], references: [id])
+  title         String
+  slug          String          @unique
+  clientName    String?
+  location      String
+  projectYear   Int
+  scopeOfWork   String
+  description   String
+  coverImageUrl String?
+  galleryUrls   Json?
+  isFeatured    Boolean         @default(false)
+  status        String          @default("DRAFT")
+  createdAt     DateTime        @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+}
+
+model NewsCategory {
+  id       Int           @id @default(autoincrement())
+  name     String
+  slug     String        @unique
+  articles NewsArticle[]
+}
+
+model NewsArticle {
+  id                 Int          @id @default(autoincrement())
+  categoryId         Int
+  category           NewsCategory @relation(fields: [categoryId], references: [id])
+  authorId           Int
+  author             User         @relation(fields: [authorId], references: [id])
+  title              String
+  slug               String       @unique
+  excerpt            String
+  content            String
+  coverImageUrl      String?
+  readingTimeMinutes Int          @default(3)
+  metaTitle          String?
+  metaDescription    String?
+  status             String       @default("DRAFT")
+  publishedAt        DateTime?
+  createdAt          DateTime     @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
+}
+
+model Inquiry {
+  id                  Int      @id @default(autoincrement())
+  senderName          String
+  companyName         String?
+  email               String
+  phoneWhatsapp       String
+  inquiryType         String   @default("GENERAL")
+  referencedProductId Int?
+  referencedProduct   Product? @relation(fields: [referencedProductId], references: [id])
+  subject             String
+  message             String
+  isRead              Boolean  @default(false)
+  adminNotes          String?
+  createdAt           DateTime @default(now()) @onCreate(now())
+}
