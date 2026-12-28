@@ -38,6 +38,13 @@ export default function SmoothScrollProvider({
 
     lenisRef.current = lenis;
 
+    //Dipanggil saat tombol "Kembali Ke Atas" diklik
+    const scrollKeAtas = (e: Event) => {
+  e.preventDefault();
+  lenis.scrollTo(0);
+};
+window.addEventListener("wmi:scroll-top", scrollKeAtas);
+
     // Sinkronkan posisi scroll Lenis ke GSAP ScrollTrigger
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -49,6 +56,7 @@ export default function SmoothScrollProvider({
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      window.removeEventListener("wmi:scroll-top", scrollKeAtas);
       gsap.ticker.remove(updateTicker);
       lenis.destroy();
       lenisRef.current = null;

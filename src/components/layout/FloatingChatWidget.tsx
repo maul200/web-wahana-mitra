@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import lottie from "lottie-web";
 import { COMPANY_PROFILE } from "@/data/companyProfile";
 import smokePuffAnimation from "@/assets/animations/anim-plume.json";
+import BackToTopButton from "./BackToTopButton";
 
 export default function FloatingChatWidget() {
   const pathname = usePathname();
@@ -119,6 +120,7 @@ export default function FloatingChatWidget() {
   const whatsappHref = `${primaryWhatsApp.waUrl}?text=${prefilledMessage}`;
 
   return (
+    <>
     <aside
       ref={containerRef}
       aria-label="Pintasan Chat WhatsApp"
@@ -310,5 +312,7 @@ export default function FloatingChatWidget() {
         </div>
       )}
     </aside>
+    <BackToTopButton isVisible={isVisible} isChatOpen={isOpen} />
+    </>
   );
 }
