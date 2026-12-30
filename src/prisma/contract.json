@@ -529,7 +529,7 @@
                 }
               },
               "categoryId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
@@ -655,7 +655,7 @@
               },
               "category": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "categoryId"
@@ -2037,7 +2037,7 @@
                 "categoryId": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
-                  "nullable": false
+                  "nullable": true
                 },
                 "content": {
                   "codecId": "pg/text@1",
@@ -2919,7 +2919,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0ec8739bd17b8d8e4d99c81a4b1b80dc7f7e0ab80e481153395305fa315c6e86"
+    "storageHash": "c534a57d857942ab0ed921392ecf98cf9c103c8a0394c40085990b5e34221194"
   },
   "execution": {
     "executionHash": "bff3b091ead081708e54acec0606590addd846484313a70a4dbc10daf79304f4",

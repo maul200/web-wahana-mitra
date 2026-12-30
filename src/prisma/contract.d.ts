@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'0ec8739bd17b8d8e4d99c81a4b1b80dc7f7e0ab80e481153395305fa315c6e86'>;
+  StorageHashBase<'c534a57d857942ab0ed921392ecf98cf9c103c8a0394c40085990b5e34221194'>;
 export type ExecutionHash =
   ExecutionHashBase<'bff3b091ead081708e54acec0606590addd846484313a70a4dbc10daf79304f4'>;
 export type ProfileHash =
@@ -376,7 +376,7 @@ export namespace Models {
     title: FieldOutputTypes['public']['NewsArticle']['title'];
     updatedAt: FieldOutputTypes['public']['NewsArticle']['updatedAt'];
     author: public_User;
-    category: public_NewsCategory;
+    category: public_NewsCategory | null;
     readonly [RelationKeys]?: 'author' | 'category';
   };
   export type public_NewsCategory = {
@@ -850,7 +850,7 @@ type ContractBase = Omit<
                 readonly categoryId: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly content: {
@@ -1952,7 +1952,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly categoryId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly content: {
@@ -2036,7 +2036,7 @@ type ContractBase = Omit<
                   readonly model: 'NewsCategory';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['categoryId'];
                   readonly targetFields: readonly ['id'];
