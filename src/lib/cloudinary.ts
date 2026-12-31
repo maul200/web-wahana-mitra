@@ -7,6 +7,7 @@ export type UploadFolder =
   | "services"
   | "projects"
   | "news"
+  | "hero"
   | "datasheets";
 
 export interface UploadAssetResult {
@@ -22,6 +23,7 @@ const ALLOWED_FOLDERS: UploadFolder[] = [
   "services",
   "projects",
   "news",
+  "hero",
   "datasheets",
 ];
 

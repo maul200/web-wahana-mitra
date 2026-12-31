@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAdminSession } from "@/lib/auth";
 import { normalizeUploadFolder, uploadMediaAsset } from "@/lib/cloudinary";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -43,20 +44,27 @@ function detectFileSignature(buffer: Buffer): DetectedFileType | null {
   return null;
 }
 
+function gagal(message: string, status: number) {
+  return NextResponse.json({ success: false, message }, { status });
+}
+
 export async function POST(request: NextRequest) {
   try {
+    // Hanya admin yang sudah login yang boleh mengunggah
+    const session = await getAdminSession();
+    if (!session) {
+      return gagal("Sesi admin habis. Silakan login ulang.", 401);
+    }
+
     const formData = await request.formData();
     const rawFile = formData.get("file");
     const rawFolder = formData.get("folder");
     const rawAcceptType = formData.get("acceptType");
 
     if (!rawFile || !(rawFile instanceof File)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Berkas tidak ditemukan. Pilih berkas terlebih dahulu sebelum mengunggah.",
-        },
-        { status: 400 }
+      return gagal(
+        "Berkas tidak ditemukan. Pilih berkas terlebih dahulu sebelum mengunggah.",
+        400
       );
     }
 
@@ -65,35 +73,23 @@ export async function POST(request: NextRequest) {
     const detected = detectFileSignature(buffer);
 
     if (!detected) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Format berkas tidak didukung atau rusak. Gunakan gambar JPG, PNG, WEBP, atau dokumen PDF yang valid.",
-        },
-        { status: 400 }
+      return gagal(
+        "Format berkas tidak didukung atau rusak. Gunakan gambar JPG, PNG, WEBP, atau dokumen PDF yang valid.",
+        400
       );
     }
 
     const acceptType = typeof rawAcceptType === "string" ? rawAcceptType : "any";
+
     if (acceptType === "image" && detected.isPdf) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Kolom ini hanya menerima berkas gambar (JPG, PNG, atau WEBP).",
-        },
-        { status: 400 }
+      return gagal(
+        "Kolom ini hanya menerima berkas gambar (JPG, PNG, atau WEBP).",
+        400
       );
     }
 
     if (acceptType === "pdf" && !detected.isPdf) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Kolom ini hanya menerima dokumen berformat PDF.",
-        },
-        { status: 400 }
-      );
+      return gagal("Kolom ini hanya menerima dokumen berformat PDF.", 400);
     }
 
     const maxBytes = detected.isPdf ? MAX_PDF_BYTES : MAX_IMAGE_BYTES;
@@ -101,12 +97,9 @@ export async function POST(request: NextRequest) {
 
     if (buffer.byteLength > maxBytes) {
       const currentMb = (buffer.byteLength / (1024 * 1024)).toFixed(2);
-      return NextResponse.json(
-        {
-          success: false,
-          message: `Ukuran berkas (${currentMb} MB) melebihi batas maksimal ${maxLabel}. Perkecil ukuran berkas lalu coba lagi.`,
-        },
-        { status: 400 }
+      return gagal(
+        `Ukuran berkas (${currentMb} MB) melebihi batas maksimal ${maxLabel}. Perkecil ukuran berkas lalu coba lagi.`,
+        400
       );
     }
 
@@ -132,13 +125,9 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("Kesalahan saat mengunggah berkas:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        message:
-          "Terjadi gangguan saat memproses unggahan berkas. Periksa konfigurasi server atau coba kembali.",
-      },
-      { status: 500 }
+    return gagal(
+      "Terjadi gangguan saat memproses unggahan berkas. Periksa konfigurasi server atau coba kembali.",
+      500
     );
   }
 }
